@@ -221,3 +221,30 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ============================================================
+# bank-churn-mlops: project-specific
+# ============================================================
+
+# MLflow
+mlruns/
+mlartifacts/
+mlflow.db
+
+# Models (versioned by DVC, not git)
+models/*.pkl
+models/*.joblib
+
+# Service and monitoring logs
+logs/
+*.log
+reports/drift_*.html
+
+# Local DVC remote, if kept inside the project
+dvc-storage/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

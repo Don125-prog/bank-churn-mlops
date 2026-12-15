@@ -1,0 +1,29 @@
+# Параметры пайплайна. Меняются здесь, а не в коде:
+# DVC перезапускает только те стадии, чьи параметры изменились.
+
+data:
+  raw_path: data/raw/bank_churn.csv
+  target: Churn
+  drop_cols: [CustomerId, Surname]
+
+split:
+  test_size: 0.2
+  random_state: 42
+
+sampling:          # сэмплирование (ДЗ 1.1, п. 4) - только на train
+  method: smote
+
+augmentation:      # аугментация (ДЗ 1.1, п. 3) - только на train
+  enabled: true
+  noise_level: 0.03     # доля std признака
+  n_copies: 1
+
+model:
+  type: gradient_boosting
+  n_estimators: 200
+  max_depth: 5
+  learning_rate: 0.1
+  random_state: 42
+
+cv:
+  n_splits: 5
