@@ -1,0 +1,5 @@
+outs:
+- md5: eaa3edf5704e3a8d0149bff12a18ce31
+  size: 635964
+  hash: md5
+  path: bank_churn.csv

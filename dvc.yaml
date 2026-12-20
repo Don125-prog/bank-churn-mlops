@@ -1,0 +1,49 @@
+# Пайплайн DVC: prepare -> train -> evaluate.
+# `dvc repro` перезапускает только стадии, у которых изменились
+# зависимости (deps), параметры (params) или выходы удалены.
+
+stages:
+  prepare:
+    cmd: python -m src.prepare
+    deps:
+      - src/prepare.py
+      - src/features.py
+      - data/raw/bank_churn.csv
+    params:
+      - data
+      - split
+    outs:
+      - data/processed/train.csv
+      - data/processed/test.csv
+
+  train:
+    cmd: python -m src.train
+    deps:
+      - src/train.py
+      - src/features.py
+      - data/processed/train.csv
+    params:
+      - split.random_state
+      - outliers
+      - augmentation
+      - sampling
+      - model
+      - cv
+      - threshold
+    outs:
+      - models/model.pkl
+      - models/model_meta.json
+    metrics:
+      - reports/cv_metrics.json:
+          cache: false
+
+  evaluate:
+    cmd: python -m src.evaluate
+    deps:
+      - src/evaluate.py
+      - models/model.pkl
+      - models/model_meta.json
+      - data/processed/test.csv
+    metrics:
+      - reports/metrics.json:
+          cache: false
