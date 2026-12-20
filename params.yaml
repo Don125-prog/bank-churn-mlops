@@ -3,6 +3,7 @@
 
 data:
   raw_path: data/raw/bank_churn.csv
+  processed_dir: data/processed
   target: Churn
   drop_cols: [CustomerId, Surname]
 
@@ -10,20 +11,29 @@ split:
   test_size: 0.2
   random_state: 42
 
-sampling:          # сэмплирование (ДЗ 1.1, п. 4) - только на train
-  method: smote
+outliers:          # обрезка по перцентилям, границы считаются только по train
+  lower_q: 0.01
+  upper_q: 0.99
 
-augmentation:      # аугментация (ДЗ 1.1, п. 3) - только на train
+augmentation:      # аугментация (ДЗ 1.1, п. 3) - только на обучающих данных
   enabled: true
-  noise_level: 0.03     # доля std признака
-  n_copies: 1
+  noise_level: 0.03     # std шума в единицах std признака
+  n_copies: 1           # сколько зашумлённых копий добавить
+  minority_only: false  # зашумлять только класс "ушёл"
+
+sampling:          # сэмплирование (ДЗ 1.1, п. 4) - только на обучающих данных
+  method: smote         # smote | none
+  k_neighbors: 5
 
 model:
-  type: gradient_boosting
   n_estimators: 200
   max_depth: 5
   learning_rate: 0.1
+  min_samples_leaf: 10
   random_state: 42
 
 cv:
   n_splits: 5
+
+threshold:         # порог классификации подбирается на out-of-fold предсказаниях train
+  optimize_for: f1
