@@ -16,19 +16,19 @@ outliers:          # обрезка по перцентилям, границы 
   upper_q: 0.99
 
 augmentation:      # аугментация (ДЗ 1.1, п. 3) - только на обучающих данных
-  enabled: true
+  enabled: false        # эксперименты: аугментация не улучшает качество
   noise_level: 0.03     # std шума в единицах std признака
   n_copies: 1           # сколько зашумлённых копий добавить
   minority_only: false  # зашумлять только класс "ушёл"
 
 sampling:          # сэмплирование (ДЗ 1.1, п. 4) - только на обучающих данных
-  method: smote         # smote | none
+  method: none          # smote | none; эксперименты: SMOTE не улучшает качество
   k_neighbors: 5
 
 model:
-  n_estimators: 200
-  max_depth: 5
-  learning_rate: 0.1
+  n_estimators: 300     # конфигурация gb_shallow по итогам экспериментов
+  max_depth: 3
+  learning_rate: 0.05
   min_samples_leaf: 10
   random_state: 42
 

@@ -47,30 +47,34 @@ stages:
       hash: md5
       md5: 76450bf08991ae4eac85413dc967fcf3
       size: 5571
+    - path: src/tracking.py
+      hash: md5
+      md5: 34347959841df117c3a78181f3160f69
+      size: 2151
     - path: src/train.py
       hash: md5
-      md5: e3796f300213256977645afe3d3be508
-      size: 4687
+      md5: 32665122dc876e442cb85603c3a74684
+      size: 6677
     params:
       params.yaml:
         augmentation:
-          enabled: true
+          enabled: false
           noise_level: 0.03
           n_copies: 1
           minority_only: false
         cv:
           n_splits: 5
         model:
-          n_estimators: 200
-          max_depth: 5
-          learning_rate: 0.1
+          n_estimators: 300
+          max_depth: 3
+          learning_rate: 0.05
           min_samples_leaf: 10
           random_state: 42
         outliers:
           lower_q: 0.01
           upper_q: 0.99
         sampling:
-          method: smote
+          method: none
           k_neighbors: 5
         split.random_state: 42
         threshold:
@@ -78,16 +82,16 @@ stages:
     outs:
     - path: models/model.pkl
       hash: md5
-      md5: 9a89652f94ad0689c206a89ae9cc45ae
-      size: 1560231
+      md5: 182e81ea010d4434cd25c6fb0ca17ce1
+      size: 555481
     - path: models/model_meta.json
       hash: md5
-      md5: c2fabac609d571f43759b52b96072650
-      size: 255
+      md5: cc45415471b9f2823fa62e7c1b6b42e2
+      size: 334
     - path: reports/cv_metrics.json
       hash: md5
-      md5: 6a9430b6ec4542849259fdc96d5e90ca
-      size: 243
+      md5: f167adbf01c6fd82d087da34993329d7
+      size: 244
   evaluate:
     cmd: python -m src.evaluate
     deps:
@@ -97,18 +101,18 @@ stages:
       size: 96043
     - path: models/model.pkl
       hash: md5
-      md5: 9a89652f94ad0689c206a89ae9cc45ae
-      size: 1560231
+      md5: 182e81ea010d4434cd25c6fb0ca17ce1
+      size: 555481
     - path: models/model_meta.json
       hash: md5
-      md5: c2fabac609d571f43759b52b96072650
-      size: 255
+      md5: cc45415471b9f2823fa62e7c1b6b42e2
+      size: 334
     - path: src/evaluate.py
       hash: md5
-      md5: 93e7cc3e29d1cf088576c34bc2341c13
-      size: 2574
+      md5: 6126fed28593596eb85e068389505597
+      size: 3075
     outs:
     - path: reports/metrics.json
       hash: md5
-      md5: 658e2e7b1d0b1ea298c94781f1704238
-      size: 707
+      md5: c90f704c8c6ffdc830f709ac405de551
+      size: 704

@@ -14,6 +14,7 @@ pyyaml==6.0.2
 dvc==3.58.0
 pathspec==0.12.1    # dvc 3.58 breaks with pathspec>=1.0
 mlflow==2.19.0
+sqlalchemy==2.0.59  # mlflow 2.19 breaks with sqlalchemy>=2.1
 
 # Service and monitoring
 fastapi==0.115.6

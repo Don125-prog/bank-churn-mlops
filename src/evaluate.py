@@ -3,15 +3,20 @@
 Тест не участвовал ни в обучении, ни в подборе порога и сохраняет реальное
 соотношение классов, поэтому эти метрики - честная оценка того, как модель
 будет работать на новых клиентах.
+
+Метрики дописываются в тот же run MLflow, что создала стадия train.
 """
 import json
 from pathlib import Path
 
 import joblib
+import mlflow
 import pandas as pd
 import yaml
 from sklearn.metrics import (accuracy_score, average_precision_score, confusion_matrix,
                              f1_score, precision_score, recall_score, roc_auc_score)
+
+from src import tracking
 
 
 def metrics_at(y, proba, thr):
@@ -48,6 +53,15 @@ def main():
         "at_0.5": metrics_at(y, proba, 0.5),
     }
     json.dump(report, open("reports/metrics.json", "w", encoding="utf-8"), indent=2)
+
+    run_id = meta.get("mlflow_run_id")
+    if run_id:
+        tracking.setup()
+        with mlflow.start_run(run_id=run_id):
+            flat = {f"test_{k}": v for k, v in tracking.flatten(report).items()
+                    if isinstance(v, (int, float))}
+            mlflow.log_metrics(flat)
+            mlflow.log_artifact("reports/metrics.json")
 
     print(f"Тест: {report['test_size']} клиентов, отток {report['test_churn_rate']:.2%}")
     print(f"ROC-AUC {report['roc_auc']:.4f}  PR-AUC {report['pr_auc']:.4f}  Gini {report['gini']:.4f}")

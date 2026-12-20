@@ -21,6 +21,7 @@ stages:
     deps:
       - src/train.py
       - src/features.py
+      - src/tracking.py
       - data/processed/train.csv
     params:
       - split.random_state
