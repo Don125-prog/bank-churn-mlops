@@ -1,0 +1,44 @@
+# Сервис + мониторинг одной командой:
+#   docker compose up -d --build
+# Сервис:     http://localhost:8000/docs
+# Prometheus: http://localhost:9090
+# Grafana:    http://localhost:3000  (admin / admin, дашборд "Bank Churn Service")
+services:
+  api:
+    build: .
+    image: bank-churn-service
+    container_name: churn-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./logs:/app/logs          # лог прогнозов доступен на хосте для анализа дрейфа
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: churn-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: churn-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+      - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/var/lib/grafana/dashboards/churn_service.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+    restart: unless-stopped
