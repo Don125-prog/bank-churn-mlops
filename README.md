@@ -7,8 +7,12 @@
 
 ## Данные
 
-[Bank Customer Churn Modelling](https://www.kaggle.com/datasets/shrutimechlearn/churn-modelling) (Kaggle):
-10 000 клиентов, целевая переменная `Churn` (ушёл ли клиент), доля оттока около 20%.
+Bank Customer Churn Modelling, версия
+[YBI Foundation](https://github.com/YBI-Foundation/Dataset/blob/main/Bank%20Churn%20Modelling.csv)
+(та же, что в ДЗ 1.1): 10 000 клиентов, целевая переменная `Churn` (ушёл ли
+клиент), доля оттока около 20%. Исходный набор - Churn Modelling с Kaggle,
+но там другие имена столбцов (`Exited`, `NumOfProducts`), и пайплайн
+рассчитан именно на версию YBI.
 
 ## Установка
 
@@ -45,9 +49,19 @@ dvc pull     # скачать данные и модель из хранилищ
 dvc repro    # выполнить пайплайн; пересчитываются только изменившиеся стадии
 ```
 
-Если доступа к хранилищу нет, скачайте датасет с Kaggle в
-`data/raw/bank_churn.csv` и выполните `dvc repro`. DVC сверит хеш файла
-с `data/raw/bank_churn.csv.dvc`.
+Хранилище DVC в проекте локальное, поэтому на другом компьютере `dvc pull`
+не сработает. В этом случае скачайте исходные данные и выполните `dvc repro`:
+
+```
+curl -L -o data/raw/bank_churn.csv "https://raw.githubusercontent.com/YBI-Foundation/Dataset/main/Bank%20Churn%20Modelling.csv"
+dvc repro
+python -m src.promote
+```
+
+(В PowerShell `curl` - это `Invoke-WebRequest`; можно так:
+`Invoke-WebRequest -OutFile data/raw/bank_churn.csv -Uri "<ссылка выше>"`.)
+DVC сверит md5 файла с `data/raw/bank_churn.csv.dvc` (`eaa3edf5...`) и
+пересоберёт модель; метрики совпадут с `reports/metrics.json`.
 
 Полезные команды:
 
@@ -67,7 +81,7 @@ dvc metrics diff     # изменения метрик относительно 
 | Объект | Как хранится |
 |---|---|
 | `data/raw/bank_churn.csv` | `dvc add`, в git только `bank_churn.csv.dvc` с md5 |
-| `data/feedback/feedback.csv` | `dvc add`: размеченные данные из продакшена, новая версия при каждом переобучении |
+| `data/feedback/feedback.csv` | в git (не в DVC): размеченные данные из продакшена генерирует сам проект, скачать их неоткуда, а без них пайплайн не воспроизвести; файл маленький, новая версия - новый коммит |
 | `data/processed/*.csv`, `models/*` | выходы стадий, хеши в `dvc.lock` |
 | `reports/*.json` | метрики, хранятся в git (`cache: false`) |
 | `params.yaml` | в git; DVC отслеживает, какие параметры влияют на какую стадию |
@@ -324,7 +338,7 @@ flowchart LR
      постепенно, и даже без явного дрейфа новые данные полезны.
 3. **Новые данные.** `feedback.py --export` соединяет лог прогнозов с
    реальными исходами по `request_id` и сохраняет размеченных клиентов в
-   `data/feedback/feedback.csv`. `dvc add` фиксирует новую версию данных.
+   `data/feedback/feedback.csv`; новая версия данных фиксируется коммитом.
    Тестовая выборка при этом не меняется.
 4. **Переобучение.** `dvc repro`: `prepare` добавляет обратную связь к
    train, `train` обучает и регистрирует новую версию в MLflow, `evaluate`
@@ -345,7 +359,6 @@ flowchart LR
 ```
 python -m monitoring.load_test --n 800 --labels-out logs/labels.csv   # трафик + реальные исходы
 python -m monitoring.feedback --export     # качество в продакшене, данные для переобучения
-dvc add data/feedback/feedback.csv
 dvc repro
 python -m src.promote                      # выкатить, если не хуже
 docker compose up -d --build api
@@ -371,6 +384,11 @@ docker compose up -d --build api
 | v4: обучение на 7200 + 778 клиентах | тест ROC-AUC 0.868 (+0.0016), F1 0.637 (+0.006) |
 | Решение `promote` | v4 не хуже v3, выкачена: `champion` = v4, `previous` = v3 |
 | `promote --rollback` (проверено отдельно) | `champion` возвращается на предыдущую версию |
+
+После этого цикла клиенты из выборки production уже вошли в train (как
+обратная связь). Для следующей итерации в реальной системе пришли бы новые
+клиенты; в учебном проекте генератор нагрузки продолжает брать клиентов из
+production, и качество на них будет немного завышено.
 
 **История версий в MLflow Model Registry (`bank-churn`):**
 

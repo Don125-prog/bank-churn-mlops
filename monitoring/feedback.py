@@ -10,7 +10,7 @@
    выносит решение OK / RETRAIN;
 3. с флагом --export сохраняет размеченные данные в
    data/feedback/feedback.csv - они войдут в обучающую выборку при
-   следующем dvc repro.
+   следующем dvc repro (файл хранится в git).
 
     python -m monitoring.feedback
     python -m monitoring.feedback --export
@@ -110,7 +110,7 @@ def main():
         path.parent.mkdir(parents=True, exist_ok=True)
         out.to_csv(path, index=False)
         print(f"\nРазмеченные данные: {len(out)} строк -> {path}")
-        print("Дальше: dvc add data/feedback/feedback.csv && dvc repro && python -m src.promote")
+        print("Дальше: dvc repro && python -m src.promote, затем git commit (новая версия feedback.csv)")
 
     sys.exit({"OK": 0, "RETRAIN": 2, "INSUFFICIENT_DATA": 3}[decision])
 
