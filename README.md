@@ -52,14 +52,24 @@ dvc repro    # выполнить пайплайн; пересчитываютс
 Хранилище DVC в проекте локальное, поэтому на другом компьютере `dvc pull`
 не сработает. В этом случае скачайте исходные данные и выполните `dvc repro`:
 
+Windows (PowerShell):
+
+```
+curl.exe -L -o data/raw/bank_churn.csv "https://raw.githubusercontent.com/YBI-Foundation/Dataset/main/Bank%20Churn%20Modelling.csv"
+dvc repro
+python -m src.promote
+```
+
+(Именно `curl.exe`: в PowerShell просто `curl` - псевдоним `Invoke-WebRequest`
+с другими параметрами.)
+
+Linux / macOS:
+
 ```
 curl -L -o data/raw/bank_churn.csv "https://raw.githubusercontent.com/YBI-Foundation/Dataset/main/Bank%20Churn%20Modelling.csv"
 dvc repro
 python -m src.promote
 ```
-
-(В PowerShell `curl` - это `Invoke-WebRequest`; можно так:
-`Invoke-WebRequest -OutFile data/raw/bank_churn.csv -Uri "<ссылка выше>"`.)
 DVC сверит md5 файла с `data/raw/bank_churn.csv.dvc` (`eaa3edf5...`) и
 пересоберёт модель; метрики совпадут с `reports/metrics.json`.
 
