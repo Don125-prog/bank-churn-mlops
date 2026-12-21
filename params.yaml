@@ -37,3 +37,16 @@ cv:
 
 threshold:         # порог классификации подбирается на out-of-fold предсказаниях train
   optimize_for: f1
+
+monitoring:        # правила решения о переобучении (monitoring/drift.py), заданы заранее
+  min_samples: 1000             # меньше прогнозов - решение не принимается; на 300-500
+                                # прогнозах нормального трафика 13-50% ложных тревог, на 1000 - 0%
+  drift_share_retrain: 0.3      # доля признаков с дрейфом, при которой нужно переобучение
+  # признаки с наибольшей важностью для модели (permutation importance на тесте)
+  key_features: [Num Of Products, Age, Is Active Member, Balance, Geography]
+  predicted_churn_rate:         # доля прогнозов "уйдёт"; на тесте 0.198
+    expected: 0.20
+    tolerance: 0.10             # допустимо 0.10-0.30
+  performance:                  # когда приходят реальные метки (обратная связь, пункт 8)
+    min_roc_auc: 0.82           # на тесте 0.868, 95% ДИ нижняя граница 0.847
+    max_f1_drop: 0.05           # от F1 на тесте 0.635

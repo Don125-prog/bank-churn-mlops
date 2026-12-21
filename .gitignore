@@ -239,6 +239,7 @@ models/*.joblib
 logs/
 *.log
 reports/drift_*.html
+reports/drift_*.json
 
 # Local DVC remote, if kept inside the project
 dvc-storage/
