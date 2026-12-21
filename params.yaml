@@ -4,11 +4,13 @@
 data:
   raw_path: data/raw/bank_churn.csv
   processed_dir: data/processed
+  feedback_path: data/feedback/feedback.csv   # размеченные данные из продакшена (обратная связь)
   target: Churn
   drop_cols: [CustomerId, Surname]
 
 split:
   test_size: 0.2
+  production_share: 0.1   # доля от train: "будущие клиенты" для имитации продакшена
   random_state: 42
 
 outliers:          # обрезка по перцентилям, границы считаются только по train
@@ -16,7 +18,7 @@ outliers:          # обрезка по перцентилям, границы 
   upper_q: 0.99
 
 augmentation:      # аугментация (ДЗ 1.1, п. 3) - только на обучающих данных
-  enabled: false        # эксперименты: аугментация не улучшает качество
+  enabled: true         # по CV на уровне baseline (+0.0007 ROC-AUC, в пределах шума); включена по требованию ДЗ 1.1
   noise_level: 0.03     # std шума в единицах std признака
   n_copies: 1           # сколько зашумлённых копий добавить
   minority_only: false  # зашумлять только класс "ушёл"
@@ -50,3 +52,10 @@ monitoring:        # правила решения о переобучении (
   performance:                  # когда приходят реальные метки (обратная связь, пункт 8)
     min_roc_auc: 0.82           # на тесте 0.868, 95% ДИ нижняя граница 0.847
     max_f1_drop: 0.05           # от F1 на тесте 0.635
+
+promotion:         # выкатка новой версии модели (src/promote.py)
+  # новая версия становится champion, если на тесте она не хуже текущей больше чем на:
+  # (допуски ~2-3.5 sigma парной разницы метрик двух версий на одном тесте, бутстреп:
+  #  sigma(dROC-AUC) ~ 0.0014, sigma(dF1) ~ 0.011 - F1 шумит из-за подбора порога)
+  max_roc_auc_drop: 0.005
+  max_f1_drop: 0.025

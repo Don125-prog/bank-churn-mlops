@@ -29,6 +29,7 @@ from src.train import cross_validate, load_train
 SHALLOW = {"n_estimators": 300, "max_depth": 3, "learning_rate": 0.05}
 
 # Группы экспериментов: имя run -> изменения относительно params.yaml
+# (базовая конфигурация - финальная: gb_shallow без балансировки)
 EXPERIMENTS = {
     # Помогают ли SMOTE и аугментация вообще?
     "sampling": {
@@ -54,20 +55,6 @@ EXPERIMENTS = {
         "gb_default":  {"model": {"n_estimators": 200, "max_depth": 5, "learning_rate": 0.1}},
         "gb_deep":     {"model": {"n_estimators": 200, "max_depth": 7, "learning_rate": 0.05}},
         "gb_slow":     {"model": {"n_estimators": 500, "max_depth": 4, "learning_rate": 0.02}},
-    },
-    # Лучшая модель (gb_shallow) в сочетании с вариантами балансировки:
-    # группы выше меняли по одному фактору, здесь проверяем их сочетание
-    "final": {
-        f"shallow_{name}": {"model": SHALLOW, **changes}
-        for name, changes in {
-            "baseline":          {"augmentation": {"enabled": False}, "sampling": {"method": "none"}},
-            "smote_only":        {"augmentation": {"enabled": False}, "sampling": {"method": "smote"}},
-            "augment_minority":  {"augmentation": {"enabled": True, "minority_only": True},
-                                  "sampling": {"method": "none"}},
-            "augment_minority_smote": {"augmentation": {"enabled": True, "minority_only": True},
-                                       "sampling": {"method": "smote"}},
-            "augment_and_smote": {"augmentation": {"enabled": True}, "sampling": {"method": "smote"}},
-        }.items()
     },
 }
 

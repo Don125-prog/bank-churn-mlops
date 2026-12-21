@@ -9,11 +9,13 @@ stages:
       - src/prepare.py
       - src/features.py
       - data/raw/bank_churn.csv
+      - data/feedback/feedback.csv
     params:
       - data
       - split
     outs:
       - data/processed/train.csv
+      - data/processed/production.csv
       - data/processed/test.csv
 
   train:

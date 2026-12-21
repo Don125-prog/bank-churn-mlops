@@ -1,5 +1,6 @@
 # Образ сервиса прогнозирования оттока.
-# Сборка из корня репозитория (модель должна быть получена: dvc repro или dvc pull):
+# Сборка из корня репозитория. В образ попадает champion из MLflow Registry,
+# экспортированный в models/serving/ командой: python -m src.promote
 #   docker build -t bank-churn-service .
 #   docker run -p 8000:8000 bank-churn-service
 FROM python:3.11-slim
@@ -19,7 +20,7 @@ RUN pip install -r app/requirements.txt
 # src/features.py нужен для загрузки модели: в ней собственные трансформеры
 COPY src/__init__.py src/features.py src/
 COPY app/ app/
-COPY models/model.pkl models/model_meta.json models/
+COPY models/serving/model.pkl models/serving/model_meta.json models/
 
 # Непривилегированный пользователь
 RUN useradd --create-home appuser && mkdir -p /app/logs && chown -R appuser /app/logs

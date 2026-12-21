@@ -3,6 +3,10 @@ stages:
   prepare:
     cmd: python -m src.prepare
     deps:
+    - path: data/feedback/feedback.csv
+      hash: md5
+      md5: c0319f929d682e1368f03bd214395543
+      size: 37258
     - path: data/raw/bank_churn.csv
       hash: md5
       md5: eaa3edf5704e3a8d0149bff12a18ce31
@@ -13,36 +17,42 @@ stages:
       size: 5571
     - path: src/prepare.py
       hash: md5
-      md5: c672bd2616370fe458ab164317c31bfc
-      size: 1697
+      md5: 847cc037584b58f1c60bbf07ee6221e3
+      size: 3205
     params:
       params.yaml:
         data:
           raw_path: data/raw/bank_churn.csv
           processed_dir: data/processed
+          feedback_path: data/feedback/feedback.csv
           target: Churn
           drop_cols:
           - CustomerId
           - Surname
         split:
           test_size: 0.2
+          production_share: 0.1
           random_state: 42
     outs:
+    - path: data/processed/production.csv
+      hash: md5
+      md5: 5ff01f75f9c0085820c02250c0f6a066
+      size: 38309
     - path: data/processed/test.csv
       hash: md5
       md5: 330ddc7c4b562750c630d05135c9de49
       size: 96043
     - path: data/processed/train.csv
       hash: md5
-      md5: 52ad2c8bfdfb75b5fffb0e75d377517a
-      size: 383292
+      md5: 2724dcbf69b4cb53dbbcf982f1fc2e94
+      size: 382241
   train:
     cmd: python -m src.train
     deps:
     - path: data/processed/train.csv
       hash: md5
-      md5: 52ad2c8bfdfb75b5fffb0e75d377517a
-      size: 383292
+      md5: 2724dcbf69b4cb53dbbcf982f1fc2e94
+      size: 382241
     - path: src/features.py
       hash: md5
       md5: 76450bf08991ae4eac85413dc967fcf3
@@ -58,7 +68,7 @@ stages:
     params:
       params.yaml:
         augmentation:
-          enabled: false
+          enabled: true
           noise_level: 0.03
           n_copies: 1
           minority_only: false
@@ -82,16 +92,16 @@ stages:
     outs:
     - path: models/model.pkl
       hash: md5
-      md5: 182e81ea010d4434cd25c6fb0ca17ce1
-      size: 555481
+      md5: 285a33531d109a911e8c0e0cde4326ff
+      size: 553833
     - path: models/model_meta.json
       hash: md5
-      md5: cc45415471b9f2823fa62e7c1b6b42e2
-      size: 334
+      md5: b60547f1ffba2e95c389bfe1607f79e9
+      size: 335
     - path: reports/cv_metrics.json
       hash: md5
-      md5: f167adbf01c6fd82d087da34993329d7
-      size: 244
+      md5: 56720a1cf3a48998a241ab49a250b029
+      size: 245
   evaluate:
     cmd: python -m src.evaluate
     deps:
@@ -101,18 +111,18 @@ stages:
       size: 96043
     - path: models/model.pkl
       hash: md5
-      md5: 182e81ea010d4434cd25c6fb0ca17ce1
-      size: 555481
+      md5: 285a33531d109a911e8c0e0cde4326ff
+      size: 553833
     - path: models/model_meta.json
       hash: md5
-      md5: cc45415471b9f2823fa62e7c1b6b42e2
-      size: 334
+      md5: b60547f1ffba2e95c389bfe1607f79e9
+      size: 335
     - path: src/evaluate.py
       hash: md5
-      md5: 6126fed28593596eb85e068389505597
-      size: 3075
+      md5: a699ed6990e29ee235d2a37e46dc3ca5
+      size: 3387
     outs:
     - path: reports/metrics.json
       hash: md5
-      md5: c90f704c8c6ffdc830f709ac405de551
+      md5: b6f5fb198e8cce2bbe639bc9cda886cc
       size: 704

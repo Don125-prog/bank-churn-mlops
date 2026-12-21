@@ -27,7 +27,7 @@ from fastapi import FastAPI, HTTPException, Request
 from prometheus_client import Counter, Gauge, Histogram, make_asgi_app
 from pydantic import BaseModel, ConfigDict, Field
 
-MODEL_DIR = Path(os.environ.get("MODEL_DIR", "models"))
+MODEL_DIR = Path(os.environ.get("MODEL_DIR", "models/serving"))  # champion из MLflow (src/promote.py)
 LOG_DIR = Path(os.environ.get("LOG_DIR", "logs"))
 LOG_DIR.mkdir(parents=True, exist_ok=True)
 PREDICTION_LOG = LOG_DIR / "predictions.jsonl"

@@ -6,6 +6,7 @@
 
 Метрики дописываются в тот же run MLflow, что создала стадия train.
 """
+import hashlib
 import json
 from pathlib import Path
 
@@ -57,7 +58,10 @@ def main():
     run_id = meta.get("mlflow_run_id")
     if run_id:
         tracking.setup()
+        test_md5 = hashlib.md5(Path(params["data"]["processed_dir"], "test.csv").read_bytes()).hexdigest()
         with mlflow.start_run(run_id=run_id):
+            # хеш теста: версии модели сравнимы, только если оценены на одном тесте
+            mlflow.set_tag("test_md5", test_md5)
             flat = {f"test_{k}": v for k, v in tracking.flatten(report).items()
                     if isinstance(v, (int, float))}
             mlflow.log_metrics(flat)

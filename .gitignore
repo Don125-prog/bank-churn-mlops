@@ -234,12 +234,14 @@ mlflow.db
 # Models (versioned by DVC, not git)
 models/*.pkl
 models/*.joblib
+models/serving/
 
 # Service and monitoring logs
 logs/
 *.log
 reports/drift_*.html
 reports/drift_*.json
+reports/feedback_*.json
 
 # Local DVC remote, if kept inside the project
 dvc-storage/
